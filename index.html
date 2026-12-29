@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydra Collimator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="stat-box">
+          <span class="label">SCORE</span>
+          <span id="score-val" class="value">000000</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">WAVE</span>
+          <span id="wave-val" class="value">01</span>
+        </div>
+        <div class="stat-box">
+          <span class="label">COMBO</span>
+          <span id="combo-val" class="value accent">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>HULL INTEGRITY</span>
+            <span id="hull-text">100%</span>
+          </div>
+          <div class="bar-track">
+            <div id="hull-bar" class="bar-fill hull"></div>
+          </div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>COLLIMATOR ENERGY</span>
+            <span id="energy-text">100%</span>
+          </div>
+          <div class="bar-track">
+            <div id="energy-bar" class="bar-fill energy"></div>
+          </div>
+        </div>
+
+        <button id="mute-btn" class="icon-btn" title="Toggle Audio">🔊</button>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay">
+      <div class="panel">
+        <div class="badge">ORBITAL DEFENSE PROTOCOL // MK-IV</div>
+        <h1>HYDRA <span>COLLIMATOR</span></h1>
+        <p class="subtitle">
+          Rogue Hydra nodes are breaching the sector. Pulse bolts fracture them into faster fragments—use your
+          <strong>Collimator Beam</strong> to vaporize cores cleanly.
+        </p>
+
+        <div class="controls-grid">
+          <div class="control-item"><kbd>W A S D</kbd> / <kbd>Arrows</kbd><span>Thrusters</span></div>
+          <div class="control-item"><kbd>Mouse</kbd><span>Aim Reticle</span></div>
+          <div class="control-item"><kbd>Left Click</kbd> / <kbd>Space</kbd><span>Pulse Bolts</span></div>
+          <div class="control-item"><kbd>Right Click</kbd> / <kbd>Shift</kbd><span>Collimator Beam</span></div>
+          <div class="control-item"><kbd>E</kbd><span>Nova Shockwave</span></div>
+          <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause</span></div>
+        </div>
+
+        <button id="start-btn" class="primary-btn">LAUNCH COLLIMATOR</button>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="pause-screen" class="overlay hidden">
+      <div class="panel small">
+        <h2>SYSTEM <span>PAUSED</span></h2>
+        <p class="subtitle">Tactical stasis engaged.</p>
+        <div class="btn-row">
+          <button id="resume-btn" class="primary-btn">RESUME</button>
+          <button id="restart-pause-btn" class="secondary-btn">RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay hidden">
+      <div class="panel small">
+        <div class="badge danger">CORE BREACH DETECTED</div>
+        <h2>SYSTEM <span>OFFLINE</span></h2>
+        <div class="final-stats">
+          <div><span>FINAL SCORE</span><strong id="final-score">0</strong></div>
+          <div><span>WAVE REACHED</span><strong id="final-wave">1</strong></div>
+          <div><span>HIGH SCORE</span><strong id="high-score">0</strong></div>
+        </div>
+        <button id="restart-btn" class="primary-btn">REBOOT SYSTEM</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
