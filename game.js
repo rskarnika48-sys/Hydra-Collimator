@@ -6,6 +6,7 @@
   const hud = document.getElementById('hud');
   const startScreen = document.getElementById('start-screen');
   const pauseScreen = document.getElementById('pause-screen');
+  const levelCompleteScreen = document.getElementById('level-complete-screen');
   const gameoverScreen = document.getElementById('gameover-screen');
 
   const scoreVal = document.getElementById('score-val');
@@ -26,6 +27,10 @@
   const resumeBtn = document.getElementById('resume-btn');
   const restartPauseBtn = document.getElementById('restart-pause-btn');
   const menuPauseBtn = document.getElementById('menu-pause-btn');
+  const nextLevelBtn = document.getElementById('next-level-btn');
+  const menuCompleteBtn = document.getElementById('menu-complete-btn');
+  const completedLevelNumEl = document.getElementById('completed-level-num');
+  const completedLevelMsgEl = document.getElementById('completed-level-msg');
   const restartBtn = document.getElementById('restart-btn');
   const menuGameoverBtn = document.getElementById('menu-gameover-btn');
   const hudResetBtn = document.getElementById('hud-reset-btn');
@@ -631,12 +636,7 @@
     // Next Level or Victory
     if (enemies.length === 0) {
       if (wave < 3) {
-        wave += 1;
-        if (wave > maxUnlockedLevel) {
-          maxUnlockedLevel = wave;
-          localStorage.setItem('hydra_collimator_unlocked', String(maxUnlockedLevel));
-        }
-        spawnWave(wave);
+        completeLevel();
       } else {
         endGame(true);
       }
@@ -927,6 +927,7 @@
   function goToMainMenu() {
     state = 'START';
     pauseScreen.classList.add('hidden');
+    levelCompleteScreen.classList.add('hidden');
     gameoverScreen.classList.add('hidden');
     hud.classList.add('hidden');
     updateLevelButtons();
@@ -938,6 +939,31 @@
     muteBtn.textContent = isMuted ? '🔇' : '🔊';
   });
 
+  function completeLevel() {
+    state = 'LEVEL_COMPLETE';
+    const nextLvl = wave + 1;
+    if (nextLvl <= 3 && nextLvl > maxUnlockedLevel) {
+      maxUnlockedLevel = nextLvl;
+      localStorage.setItem('hydra_collimator_unlocked', String(maxUnlockedLevel));
+    }
+    completedLevelNumEl.textContent = wave;
+    completedLevelMsgEl.textContent = `Level ${nextLvl} (${LEVEL_CONFIG[nextLvl].name}) is now unlocked!`;
+    levelCompleteScreen.classList.remove('hidden');
+  }
+
+  nextLevelBtn.addEventListener('click', () => {
+    levelCompleteScreen.classList.add('hidden');
+    wave += 1;
+    selectedLevel = wave;
+    bullets = [];
+    enemyBullets = [];
+    powerups = [];
+    spawnWave(wave);
+    updateHUD();
+    state = 'PLAYING';
+  });
+
+  menuCompleteBtn.addEventListener('click', goToMainMenu);
   menuPauseBtn.addEventListener('click', goToMainMenu);
   menuGameoverBtn.addEventListener('click', goToMainMenu);
   hudMenuBtn.addEventListener('click', goToMainMenu);
