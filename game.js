@@ -232,18 +232,17 @@
 
   const LEVEL_CONFIG = {
     1: { name: 'EASY', count: 6, hpMult: 0.75, speedMult: 0.8, tier3Chance: 0.1, tier2Chance: 0.35, color: '#00ff9d' },
-    2: { name: 'MEDIUM', count: 8, hpMult: 0.85, speedMult: 0.9, tier3Chance: 0.18, tier2Chance: 0.42, color: '#ffb800' },
-    3: { name: 'HARD', count: 14, hpMult: 1.3, speedMult: 1.25, tier3Chance: 0.45, tier2Chance: 0.4, color: '#ff2a85' }
+    2: { name: 'MEDIUM', count: 8, hpMult: 0.85, speedMult: 0.9, tier3Chance: 0.18, tier2Chance: 0.42, color: '#ffb800' }
   };
 
   function spawnWave(waveNum) {
-    const cfg = LEVEL_CONFIG[waveNum] || LEVEL_CONFIG[3];
+    const cfg = LEVEL_CONFIG[waveNum] || LEVEL_CONFIG[2];
     for (let i = 0; i < cfg.count; i++) {
       const r = Math.random();
       const tier = r < cfg.tier3Chance ? 3 : (r < cfg.tier3Chance + cfg.tier2Chance ? 2 : 1);
       spawnEnemyAtEdge(tier);
     }
-    addFloatingText(width / 2, height * 0.25, `LEVEL ${waveNum}/3 — ${cfg.name}`, cfg.color, 24);
+    addFloatingText(width / 2, height * 0.25, `LEVEL ${waveNum}/2 — ${cfg.name}`, cfg.color, 24);
     if (waveNum === 2) {
       addFloatingText(width / 2, height * 0.32, 'WINGMAN DRONES DEPLOYED', '#00ff9d', 16);
     }
@@ -262,7 +261,7 @@
   }
 
   function createEnemy(x, y, tier) {
-    const lvl = LEVEL_CONFIG[wave] || LEVEL_CONFIG[3];
+    const lvl = LEVEL_CONFIG[wave] || LEVEL_CONFIG[2];
     const configs = {
       3: { radius: 28, hp: Math.round(95 * lvl.hpMult), speed: Math.round(70 * lvl.speedMult), color: '#ff2a85', score: 150 },
       2: { radius: 18, hp: Math.round(42 * lvl.hpMult), speed: Math.round(110 * lvl.speedMult), color: '#ffb800', score: 80 },
@@ -369,9 +368,9 @@
   }
 
   function updateHUD() {
-    const lvl = LEVEL_CONFIG[wave] || LEVEL_CONFIG[3];
+    const lvl = LEVEL_CONFIG[wave] || LEVEL_CONFIG[2];
     scoreVal.textContent = String(score).padStart(6, '0');
-    waveVal.textContent = `${wave}/3 ${lvl.name}`;
+    waveVal.textContent = `${wave}/2 ${lvl.name}`;
     comboVal.textContent = `x${combo}`;
 
     const hullPct = Math.max(0, Math.round((player.hull / player.maxHull) * 100));
@@ -409,7 +408,7 @@
       endTitleEl.innerHTML = 'SYSTEM <span>OFFLINE</span>';
     }
     finalScoreEl.textContent = score.toLocaleString();
-    finalWaveEl.textContent = `${wave} / 3`;
+    finalWaveEl.textContent = `${wave} / 2`;
     highScoreEl.textContent = highScore.toLocaleString();
     hud.classList.add('hidden');
     gameoverScreen.classList.remove('hidden');
@@ -683,7 +682,7 @@
 
     // Next Level or Victory
     if (enemies.length === 0) {
-      if (wave < 3) {
+      if (wave < 2) {
         completeLevel();
       } else {
         endGame(true);
@@ -1060,7 +1059,7 @@
   function completeLevel() {
     state = 'LEVEL_COMPLETE';
     const nextLvl = wave + 1;
-    if (nextLvl <= 3 && nextLvl > maxUnlockedLevel) {
+    if (nextLvl <= 2 && nextLvl > maxUnlockedLevel) {
       maxUnlockedLevel = nextLvl;
       localStorage.setItem('hydra_collimator_unlocked', String(maxUnlockedLevel));
     }
