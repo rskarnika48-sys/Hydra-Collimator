@@ -131,6 +131,9 @@
 
   window.addEventListener('keydown', (e) => {
     const code = e.code;
+    if (code === 'Space' || code.startsWith('Arrow')) {
+      e.preventDefault();
+    }
     keys[code] = true;
     if ((code === 'KeyP' || code === 'Escape') && (state === 'PLAYING' || state === 'PAUSED')) {
       togglePause();
@@ -241,6 +244,9 @@
       spawnEnemyAtEdge(tier);
     }
     addFloatingText(width / 2, height * 0.25, `LEVEL ${waveNum}/3 — ${cfg.name}`, cfg.color, 24);
+    if (waveNum === 2) {
+      addFloatingText(width / 2, height * 0.32, 'WINGMAN DRONES DEPLOYED', '#00ff9d', 16);
+    }
   }
 
   function spawnEnemyAtEdge(tier) {
@@ -1067,6 +1073,8 @@
     levelCompleteScreen.classList.add('hidden');
     wave += 1;
     selectedLevel = wave;
+    player.hull = Math.min(player.maxHull, player.hull + 20);
+    player.energy = player.maxEnergy;
     bullets = [];
     enemyBullets = [];
     powerups = [];
