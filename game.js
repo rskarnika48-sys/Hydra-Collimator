@@ -19,6 +19,8 @@
   const finalScoreEl = document.getElementById('final-score');
   const finalWaveEl = document.getElementById('final-wave');
   const highScoreEl = document.getElementById('high-score');
+  const endBadgeEl = document.getElementById('end-badge');
+  const endTitleEl = document.getElementById('end-title');
 
   const startBtn = document.getElementById('start-btn');
   const resumeBtn = document.getElementById('resume-btn');
@@ -211,13 +213,20 @@
     updateHUD();
   }
 
+  const LEVEL_CONFIG = {
+    1: { name: 'EASY', count: 6, hpMult: 0.75, speedMult: 0.8, tier3Chance: 0.1, tier2Chance: 0.35, color: '#00ff9d' },
+    2: { name: 'MEDIUM', count: 10, hpMult: 1.0, speedMult: 1.0, tier3Chance: 0.25, tier2Chance: 0.45, color: '#ffb800' },
+    3: { name: 'HARD', count: 14, hpMult: 1.3, speedMult: 1.25, tier3Chance: 0.45, tier2Chance: 0.4, color: '#ff2a85' }
+  };
+
   function spawnWave(waveNum) {
-    const count = 4 + Math.floor(waveNum * 1.8);
-    for (let i = 0; i < count; i++) {
-      const tier = Math.random() < Math.min(0.15 + waveNum * 0.04, 0.55) ? 3 : (Math.random() < 0.5 ? 2 : 1);
+    const cfg = LEVEL_CONFIG[waveNum] || LEVEL_CONFIG[3];
+    for (let i = 0; i < cfg.count; i++) {
+      const r = Math.random();
+      const tier = r < cfg.tier3Chance ? 3 : (r < cfg.tier3Chance + cfg.tier2Chance ? 2 : 1);
       spawnEnemyAtEdge(tier);
     }
-    addFloatingText(width / 2, height * 0.25, `WAVE ${String(waveNum).padStart(2, '0')} INBOUND`, '#00f0ff', 22);
+    addFloatingText(width / 2, height * 0.25, `LEVEL ${waveNum}/3 — ${cfg.name}`, cfg.color, 24);
   }
 
   function spawnEnemyAtEdge(tier) {
@@ -233,10 +242,11 @@
   }
 
   function createEnemy(x, y, tier) {
+    const lvl = LEVEL_CONFIG[wave] || LEVEL_CONFIG[3];
     const configs = {
-      3: { radius: 28, hp: 90 + wave * 8, speed: 65 + wave * 3, color: '#ff2a85', score: 150 },
-      2: { radius: 18, hp: 40 + wave * 4, speed: 105 + wave * 4, color: '#ffb800', score: 80 },
-      1: { radius: 11, hp: 16 + wave * 2, speed: 155 + wave * 5, color: '#b84dff', score: 40 }
+      3: { radius: 28, hp: Math.round(95 * lvl.hpMult), speed: Math.round(70 * lvl.speedMult), color: '#ff2a85', score: 150 },
+      2: { radius: 18, hp: Math.round(42 * lvl.hpMult), speed: Math.round(110 * lvl.speedMult), color: '#ffb800', score: 80 },
+      1: { radius: 11, hp: Math.round(18 * lvl.hpMult), speed: Math.round(160 * lvl.speedMult), color: '#b84dff', score: 40 }
     };
     const cfg = configs[tier];
     enemies.push({
@@ -339,8 +349,9 @@
   }
 
   function updateHUD() {
+    const lvl = LEVEL_CONFIG[wave] || LEVEL_CONFIG[3];
     scoreVal.textContent = String(score).padStart(6, '0');
-    waveVal.textContent = String(wave).padStart(2, '0');
+    waveVal.textContent = `${wave}/3 ${lvl.name}`;
     comboVal.textContent = `x${combo}`;
 
     const hullPct = Math.max(0, Math.round((player.hull / player.maxHull) * 100));
@@ -362,14 +373,23 @@
     }
   }
 
-  function endGame() {
+  function endGame(isVictory = false) {
     state = 'GAMEOVER';
     if (score > highScore) {
       highScore = score;
       localStorage.setItem('hydra_collimator_highscore', String(highScore));
     }
+    if (isVictory) {
+      endBadgeEl.textContent = 'SECTOR SECURED';
+      endBadgeEl.classList.remove('danger');
+      endTitleEl.innerHTML = 'MISSION <span>COMPLETE</span>';
+    } else {
+      endBadgeEl.textContent = 'CORE BREACH DETECTED';
+      endBadgeEl.classList.add('danger');
+      endTitleEl.innerHTML = 'SYSTEM <span>OFFLINE</span>';
+    }
     finalScoreEl.textContent = score.toLocaleString();
-    finalWaveEl.textContent = wave;
+    finalWaveEl.textContent = `${wave} / 3`;
     highScoreEl.textContent = highScore.toLocaleString();
     hud.classList.add('hidden');
     gameoverScreen.classList.remove('hidden');
@@ -605,10 +625,14 @@
       if (ft.life <= 0) floatingTexts.splice(i, 1);
     }
 
-    // Next Wave
+    // Next Level or Victory
     if (enemies.length === 0) {
-      wave += 1;
-      spawnWave(wave);
+      if (wave < 3) {
+        wave += 1;
+        spawnWave(wave);
+      } else {
+        endGame(true);
+      }
     }
 
     updateHUD();
