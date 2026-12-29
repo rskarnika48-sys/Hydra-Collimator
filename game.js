@@ -521,37 +521,39 @@
       playSound('shoot');
     }
 
-    // Update Two Wingman Shooters (attacking nearest enemies)
-    for (const w of wingmen) {
-      w.x = player.x + Math.cos(player.angle + w.offsetAngle) * w.dist;
-      w.y = player.y + Math.sin(player.angle + w.offsetAngle) * w.dist;
-      if (w.cooldown > 0) w.cooldown -= dt;
+    // Update Two Wingman Shooters (active from Level 2+)
+    if (wave >= 2) {
+      for (const w of wingmen) {
+        w.x = player.x + Math.cos(player.angle + w.offsetAngle) * w.dist;
+        w.y = player.y + Math.sin(player.angle + w.offsetAngle) * w.dist;
+        if (w.cooldown > 0) w.cooldown -= dt;
 
-      if (enemies.length > 0) {
-        let nearest = enemies[0];
-        let minDist = Math.hypot(nearest.x - w.x, nearest.y - w.y);
-        for (let i = 1; i < enemies.length; i++) {
-          const d = Math.hypot(enemies[i].x - w.x, enemies[i].y - w.y);
-          if (d < minDist) {
-            minDist = d;
-            nearest = enemies[i];
+        if (enemies.length > 0) {
+          let nearest = enemies[0];
+          let minDist = Math.hypot(nearest.x - w.x, nearest.y - w.y);
+          for (let i = 1; i < enemies.length; i++) {
+            const d = Math.hypot(enemies[i].x - w.x, enemies[i].y - w.y);
+            if (d < minDist) {
+              minDist = d;
+              nearest = enemies[i];
+            }
           }
+          w.angle = Math.atan2(nearest.y - w.y, nearest.x - w.x);
+          if (w.cooldown <= 0 && minDist < 520) {
+            w.cooldown = 0.42;
+            const spd = 640;
+            bullets.push({
+              x: w.x + Math.cos(w.angle) * 10,
+              y: w.y + Math.sin(w.angle) * 10,
+              vx: Math.cos(w.angle) * spd,
+              vy: Math.sin(w.angle) * spd,
+              radius: 3.2,
+              life: 1.2
+            });
+          }
+        } else {
+          w.angle = player.angle;
         }
-        w.angle = Math.atan2(nearest.y - w.y, nearest.x - w.x);
-        if (w.cooldown <= 0 && minDist < 520) {
-          w.cooldown = 0.42;
-          const spd = 640;
-          bullets.push({
-            x: w.x + Math.cos(w.angle) * 10,
-            y: w.y + Math.sin(w.angle) * 10,
-            vx: Math.cos(w.angle) * spd,
-            vy: Math.sin(w.angle) * spd,
-            radius: 3.2,
-            life: 1.2
-          });
-        }
-      } else {
-        w.angle = player.angle;
       }
     }
 
@@ -888,27 +890,39 @@
       ctx.restore();
     }
 
-    // Draw Two Wingman Shooters
-    for (const w of wingmen) {
-      if (w.x === undefined) continue;
-      ctx.save();
-      ctx.translate(w.x, w.y);
-      ctx.rotate(w.angle);
-      ctx.strokeStyle = '#00ff9d';
-      ctx.fillStyle = '#081a24';
-      ctx.lineWidth = 2;
-      ctx.shadowColor = '#00ff9d';
-      ctx.shadowBlur = 10;
+    // Draw Two Attached Wingman Shooters (Level 2+)
+    if (wave >= 2) {
+      for (const w of wingmen) {
+        if (w.x === undefined) continue;
+        // Energy tether attaching drone to player ship
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 255, 157, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y);
+        ctx.lineTo(w.x, w.y);
+        ctx.stroke();
+        ctx.restore();
 
-      ctx.beginPath();
-      ctx.moveTo(10, 0);
-      ctx.lineTo(-7, -6);
-      ctx.lineTo(-4, 0);
-      ctx.lineTo(-7, 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        ctx.rotate(w.angle);
+        ctx.strokeStyle = '#00ff9d';
+        ctx.fillStyle = '#081a24';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#00ff9d';
+        ctx.shadowBlur = 10;
+
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.lineTo(-7, -6);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-7, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // Particles
