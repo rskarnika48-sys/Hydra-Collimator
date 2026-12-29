@@ -48,6 +48,8 @@
           </div>
         </div>
 
+        <button id="hud-reset-btn" class="hud-btn" title="Reset Game">RESET</button>
+        <button id="hud-menu-btn" class="hud-btn" title="Main Menu">MENU</button>
         <button id="mute-btn" class="icon-btn" title="Toggle Audio">🔊</button>
       </div>
     </div>
@@ -71,7 +73,7 @@
           <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause</span></div>
         </div>
 
-        <button id="start-btn" class="primary-btn">LAUNCH COLLIMATOR</button>
+        <button id="start-btn" class="primary-btn">PLAY</button>
       </div>
     </div>
 
@@ -81,8 +83,9 @@
         <h2>SYSTEM <span>PAUSED</span></h2>
         <p class="subtitle">Tactical stasis engaged.</p>
         <div class="btn-row">
-          <button id="resume-btn" class="primary-btn">RESUME</button>
-          <button id="restart-pause-btn" class="secondary-btn">RESTART</button>
+          <button id="resume-btn" class="primary-btn">PLAY</button>
+          <button id="restart-pause-btn" class="secondary-btn">RESET</button>
+          <button id="menu-pause-btn" class="secondary-btn">MAIN MENU</button>
         </div>
       </div>
     </div>
@@ -97,7 +100,10 @@
           <div><span>WAVE REACHED</span><strong id="final-wave">1</strong></div>
           <div><span>HIGH SCORE</span><strong id="high-score">0</strong></div>
         </div>
-        <button id="restart-btn" class="primary-btn">REBOOT SYSTEM</button>
+        <div class="btn-row">
+          <button id="restart-btn" class="primary-btn">RESET</button>
+          <button id="menu-gameover-btn" class="secondary-btn">MAIN MENU</button>
+        </div>
       </div>
     </div>
   </div>

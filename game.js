@@ -23,7 +23,11 @@
   const startBtn = document.getElementById('start-btn');
   const resumeBtn = document.getElementById('resume-btn');
   const restartPauseBtn = document.getElementById('restart-pause-btn');
+  const menuPauseBtn = document.getElementById('menu-pause-btn');
   const restartBtn = document.getElementById('restart-btn');
+  const menuGameoverBtn = document.getElementById('menu-gameover-btn');
+  const hudResetBtn = document.getElementById('hud-reset-btn');
+  const hudMenuBtn = document.getElementById('hud-menu-btn');
   const muteBtn = document.getElementById('mute-btn');
 
   // Audio Synthesizer (Web Audio API)
@@ -858,8 +862,24 @@
     state = 'PLAYING';
   });
 
+  function goToMainMenu() {
+    state = 'START';
+    pauseScreen.classList.add('hidden');
+    gameoverScreen.classList.add('hidden');
+    hud.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+  }
+
   muteBtn.addEventListener('click', () => {
     isMuted = !isMuted;
     muteBtn.textContent = isMuted ? '🔇' : '🔊';
+  });
+
+  menuPauseBtn.addEventListener('click', goToMainMenu);
+  menuGameoverBtn.addEventListener('click', goToMainMenu);
+  hudMenuBtn.addEventListener('click', goToMainMenu);
+  hudResetBtn.addEventListener('click', () => {
+    resetGame();
+    state = 'PLAYING';
   });
 })();

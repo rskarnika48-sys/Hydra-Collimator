@@ -164,6 +164,28 @@ canvas {
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
 }
 
+.hud-btn {
+  pointer-events: auto;
+  background: rgba(6, 12, 26, 0.8);
+  border: 1px solid var(--border);
+  color: var(--text);
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.hud-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
 /* Overlays */
 .overlay {
   position: absolute;
