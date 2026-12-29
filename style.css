@@ -333,6 +333,56 @@ kbd {
   gap: 14px;
 }
 
+.level-select {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.level-btn {
+  background: rgba(6, 12, 26, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 10px;
+  color: var(--text);
+  font-family: 'Orbitron', sans-serif;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.level-btn .lvl-num {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.level-btn .lvl-diff {
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+
+.level-btn.unlocked:hover,
+.level-btn.selected {
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.14);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+}
+
+.level-btn.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.level-btn.locked .lvl-diff {
+  color: var(--muted);
+}
+
 .final-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

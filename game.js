@@ -31,6 +31,7 @@
   const hudResetBtn = document.getElementById('hud-reset-btn');
   const hudMenuBtn = document.getElementById('hud-menu-btn');
   const muteBtn = document.getElementById('mute-btn');
+  const levelBtns = document.querySelectorAll('.level-btn');
 
   // Audio Synthesizer (Web Audio API)
   let audioCtx = null;
@@ -111,6 +112,8 @@
   let state = 'START'; // START, PLAYING, PAUSED, GAMEOVER
   let score = 0;
   let highScore = Number(localStorage.getItem('hydra_collimator_highscore') || 0);
+  let maxUnlockedLevel = Number(localStorage.getItem('hydra_collimator_unlocked') || 1);
+  let selectedLevel = 1;
   let wave = 1;
   let combo = 1;
   let comboTimer = 0;
@@ -178,9 +181,9 @@
   }
   initStars();
 
-  function resetGame() {
+  function resetGame(startLevel = selectedLevel) {
     score = 0;
-    wave = 1;
+    wave = startLevel;
     combo = 1;
     comboTimer = 0;
     screenShake = 0;
@@ -629,6 +632,10 @@
     if (enemies.length === 0) {
       if (wave < 3) {
         wave += 1;
+        if (wave > maxUnlockedLevel) {
+          maxUnlockedLevel = wave;
+          localStorage.setItem('hydra_collimator_unlocked', String(maxUnlockedLevel));
+        }
         spawnWave(wave);
       } else {
         endGame(true);
@@ -886,11 +893,43 @@
     state = 'PLAYING';
   });
 
+  function updateLevelButtons() {
+    levelBtns.forEach((btn) => {
+      const lvl = Number(btn.dataset.level);
+      const diffLabel = LEVEL_CONFIG[lvl].name;
+      const diffSpan = btn.querySelector('.lvl-diff');
+      if (lvl <= maxUnlockedLevel) {
+        btn.disabled = false;
+        btn.classList.remove('locked');
+        btn.classList.add('unlocked');
+        diffSpan.textContent = diffLabel;
+      } else {
+        btn.disabled = true;
+        btn.classList.add('locked');
+        btn.classList.remove('unlocked');
+        diffSpan.textContent = `🔒 ${diffLabel}`;
+      }
+      btn.classList.toggle('selected', lvl === selectedLevel);
+    });
+  }
+  updateLevelButtons();
+
+  levelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lvl = Number(btn.dataset.level);
+      if (lvl <= maxUnlockedLevel) {
+        selectedLevel = lvl;
+        updateLevelButtons();
+      }
+    });
+  });
+
   function goToMainMenu() {
     state = 'START';
     pauseScreen.classList.add('hidden');
     gameoverScreen.classList.add('hidden');
     hud.classList.add('hidden');
+    updateLevelButtons();
     startScreen.classList.remove('hidden');
   }
 
