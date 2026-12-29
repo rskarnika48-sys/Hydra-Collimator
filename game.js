@@ -804,6 +804,19 @@
       ctx.beginPath();
       ctx.arc(0, 0, e.radius * 0.28, 0, Math.PI * 2);
       ctx.fill();
+
+      // Hydra orbiting heads/tendrils for Tier 2 & 3
+      if (e.tier >= 2) {
+        const heads = e.tier === 3 ? 3 : 2;
+        for (let h = 0; h < heads; h++) {
+          const ha = (h / heads) * Math.PI * 2 + e.angle * 1.5;
+          const hx = Math.cos(ha) * (e.radius + 7);
+          const hy = Math.sin(ha) * (e.radius + 7);
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       ctx.restore();
     }
 
@@ -854,6 +867,28 @@
       ctx.fillText(ft.text, ft.x, ft.y);
     }
     ctx.globalAlpha = 1;
+
+    // Collimator Targeting Reticle
+    ctx.save();
+    ctx.translate(mouse.x, mouse.y);
+    const reticleRadius = player.beamActive ? 12 : 18;
+    ctx.strokeStyle = player.beamActive ? '#ffffff' : 'rgba(0, 240, 255, 0.75)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, reticleRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-reticleRadius - 6, 0);
+    ctx.lineTo(-reticleRadius + 3, 0);
+    ctx.moveTo(reticleRadius - 3, 0);
+    ctx.lineTo(reticleRadius + 6, 0);
+    ctx.moveTo(0, -reticleRadius - 6);
+    ctx.lineTo(0, -reticleRadius + 3);
+    ctx.moveTo(0, reticleRadius - 3);
+    ctx.lineTo(0, reticleRadius + 6);
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   }
