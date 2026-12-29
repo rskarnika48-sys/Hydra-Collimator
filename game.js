@@ -795,6 +795,12 @@
       ctx.moveTo(player.x, player.y);
       ctx.lineTo(ex, ey);
       ctx.stroke();
+
+      // Muzzle flare
+      ctx.fillStyle = '#00f0ff';
+      ctx.beginPath();
+      ctx.arc(player.x + Math.cos(player.angle) * 18, player.y + Math.sin(player.angle) * 18, 7, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -865,6 +871,18 @@
         }
       }
       ctx.restore();
+
+      // Health bar for damaged Tier 2 & 3 enemies
+      if (e.tier >= 2 && e.hp < e.maxHp) {
+        const barW = e.radius * 1.8;
+        const barH = 4;
+        const bx = e.x - barW / 2;
+        const by = e.y - e.radius - 14;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.fillRect(bx, by, barW, barH);
+        ctx.fillStyle = e.color;
+        ctx.fillRect(bx, by, barW * Math.max(0, e.hp / e.maxHp), barH);
+      }
     }
 
     // Player Ship
