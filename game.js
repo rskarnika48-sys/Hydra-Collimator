@@ -223,7 +223,7 @@
 
   const LEVEL_CONFIG = {
     1: { name: 'EASY', count: 6, hpMult: 0.75, speedMult: 0.8, tier3Chance: 0.1, tier2Chance: 0.35, color: '#00ff9d' },
-    2: { name: 'MEDIUM', count: 10, hpMult: 1.0, speedMult: 1.0, tier3Chance: 0.25, tier2Chance: 0.45, color: '#ffb800' },
+    2: { name: 'MEDIUM', count: 8, hpMult: 0.85, speedMult: 0.9, tier3Chance: 0.18, tier2Chance: 0.42, color: '#ffb800' },
     3: { name: 'HARD', count: 14, hpMult: 1.3, speedMult: 1.25, tier3Chance: 0.45, tier2Chance: 0.4, color: '#ff2a85' }
   };
 
