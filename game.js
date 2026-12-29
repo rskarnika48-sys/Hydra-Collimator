@@ -163,6 +163,7 @@
 
   // Entities
   let player;
+  let wingmen = [];
   let bullets = [];
   let enemyBullets = [];
   let enemies = [];
@@ -208,6 +209,11 @@
       invuln: 0,
       beamActive: false
     };
+
+    wingmen = [
+      { offsetAngle: -Math.PI / 2, dist: 36, cooldown: 0, angle: 0 },
+      { offsetAngle: Math.PI / 2, dist: 36, cooldown: 0.2, angle: 0 }
+    ];
 
     bullets = [];
     enemyBullets = [];
@@ -513,6 +519,40 @@
         life: 1.5
       });
       playSound('shoot');
+    }
+
+    // Update Two Wingman Shooters (attacking nearest enemies)
+    for (const w of wingmen) {
+      w.x = player.x + Math.cos(player.angle + w.offsetAngle) * w.dist;
+      w.y = player.y + Math.sin(player.angle + w.offsetAngle) * w.dist;
+      if (w.cooldown > 0) w.cooldown -= dt;
+
+      if (enemies.length > 0) {
+        let nearest = enemies[0];
+        let minDist = Math.hypot(nearest.x - w.x, nearest.y - w.y);
+        for (let i = 1; i < enemies.length; i++) {
+          const d = Math.hypot(enemies[i].x - w.x, enemies[i].y - w.y);
+          if (d < minDist) {
+            minDist = d;
+            nearest = enemies[i];
+          }
+        }
+        w.angle = Math.atan2(nearest.y - w.y, nearest.x - w.x);
+        if (w.cooldown <= 0 && minDist < 520) {
+          w.cooldown = 0.42;
+          const spd = 640;
+          bullets.push({
+            x: w.x + Math.cos(w.angle) * 10,
+            y: w.y + Math.sin(w.angle) * 10,
+            vx: Math.cos(w.angle) * spd,
+            vy: Math.sin(w.angle) * spd,
+            radius: 3.2,
+            life: 1.2
+          });
+        }
+      } else {
+        w.angle = player.angle;
+      }
     }
 
     // Update Bullets
@@ -845,6 +885,29 @@
       ctx.beginPath();
       ctx.arc(3, 0, 3.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Two Wingman Shooters
+    for (const w of wingmen) {
+      if (w.x === undefined) continue;
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.rotate(w.angle);
+      ctx.strokeStyle = '#00ff9d';
+      ctx.fillStyle = '#081a24';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#00ff9d';
+      ctx.shadowBlur = 10;
+
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-7, -6);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-7, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
 
